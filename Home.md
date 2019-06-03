@@ -16,8 +16,8 @@ However, the following two features are already in place that are used:
 The tutorial has 3 parts:
 
 1) [Introduction to Docker](https://github.com/blindjustis/ContainerTutorial/wiki/Introduction-to-Docker)
-2) Introduction to Kubernetes
-3) Introduction to Azure Kubernetes Services (AKS)
+2) Introduction to Kubernetes (not yet available)
+3) Introduction to Azure Kubernetes Services (AKS) (not yet available)
 
 Each branch in the repository coresponds with a part of the tutorial.
 
