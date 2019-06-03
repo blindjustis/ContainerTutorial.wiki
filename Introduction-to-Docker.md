@@ -10,7 +10,7 @@ The first adds the file `dockerfile` with the docker build commands to the solut
 
 The second changes the configuration files for the projects.
 **You will need to edit these to use them on your own machine**
-Open the `appsettings.json` file in each of the following projects are replace the text `YOURMACHINE` with your machine name and domain.
+Open the `appsettings.json` file in each of the following projects {Incdev.IS, Incdev.API, MVCClient} and replace the text `YOURMACHINE` with your machine name and domain.
 
 ### build and publish the code
 The deployment primative for kubernetes is the container image. The most popular container system for creating these images is Docker.
