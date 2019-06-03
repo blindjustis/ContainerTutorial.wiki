@@ -15,7 +15,7 @@ Open the `appsettings.json` file in each of the following projects {Incdev.IS, I
 ### Build and publish the code
 The deployment primative for kubernetes is the container image. The most popular container system for creating these images is Docker.
 
-You will need docker desktop installed.
+**You will need docker desktop installed.**
 
 To build a docker image you nedd only create a `dockerfile` that contains the commands to construct the image.
 The build is then kicked off by running the comandline utility `docker build ... params as required ...`
