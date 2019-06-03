@@ -137,7 +137,7 @@ In the second command, no port is mapped with `-p`. It only exposes port 80 on t
 It also uses the `--name serverName` flag. In this case `--name api`. 
 That sets the name of the instance to `api` and other containers can ask to be told the docker network ipaddress of the server `api` on startup.
 
-The Third command want to be able to call the `api` server. It gets the address for `api` configured on startup with the `--link name:name` flag. In this case we dont alias the instance name and leave it as `api` so the flag is `--link api:api`
+The Third command want to be able to call the `api` server. It gets the address for `api` configured on startup with the `--link name:name` flag. In this case we dont alias the instance name and leave it as `api` so the flag is `--link api:api`. This means that an order has now been imposed on the start-up: `api` must be running before the mvc container starts.
 
 These environments use the following configuration:
 
@@ -165,7 +165,7 @@ There is another flag that can be used when a container is started.
 
 Flag
 
-`--net none` this configures the running container so that is has no access to either the docker network or the host networknetwork. It can still write to files on a volume share though. Also see --net containerName below.
+`--net none` this configures the running container so that is has no access to either the docker network or the host networknetwork. It can still write to files on a volume share though. Also see `--net containerName` below.
 
 `--net bridge` this configures the container so that it accesses the internal Docker network. This is the most common secure configuration and is the default if there is no `--net flag`. The localhost interface connects only to it's self. In this configuration, a port mapping is required to bridge the container to the host network e.g. `-p 5000:80`
 
