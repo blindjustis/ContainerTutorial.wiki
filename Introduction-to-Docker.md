@@ -4,8 +4,19 @@
 * Make sure to switch to the git branch `docker`
 
 ### build and publish the code
+The deployment primative for kubernetes is the container image. The most popular container system for creating these images is Docker.
 
-* run the following command
+To build a docker image you nedd only create a `dockerfile` that contains the commands to construct the image.
+The build is then kicked off by running the comandline utility `docker build ... params as required ...`
+
+For this application there is a project that is a dependency of the projects that will be built into images.
+
+So the build for this application is in two stages.
+The first uses the .Net core SDK image and compiles & publishes the source code.
+The second copies the build output to images based on the .Net core Runtime image,
+one for each image that will be deployed.
+
+* From the directory with the `.sln` file, run the following command
 ```
 docker build -t incdev:latest -f dockerfile .
 ```
@@ -46,7 +57,7 @@ docker run --rm -ti incdev:latest bash
 note that the default login dir is the workdir - /src and it contains the source
 check `ls Incdev.IS/out` it contains the published files
 
-* discuss the --rm and teh difference between a container and an image
+* discuss the --rm and the difference between a container and an image
 
 Exit the bash shell
 
@@ -58,8 +69,19 @@ Exit the bash shell
 docker build -t incdev.is:1.0 -f .\Incdev.IS\dockerfile .
 ```
 
-* view the dockerfile
-* run the command 
+The docker file is:
+ 
+```
+FROM incdev:latest AS publish
+WORKDIR /src/Incdev.API/out
+
+FROM microsoft/dotnet:2.2-aspnetcore-runtime
+WORKDIR /app
+EXPOSE 80
+COPY --from=publish /src/Incdev.API/out /app
+ENTRYPOINT ["dotnet", "Incdev.API.dll"]
+```
+Note that this says that the image will "expose" port 80, see later for an explanation.
 
 ```
 docker images 
@@ -74,8 +96,12 @@ But we can run the container:
 docker run --rm -p 5000:80 incdev.is:1.0
 ```
 
+You can browse to the home page of the identity server at localhost:5000
+This run is connected to the terminal so you can shut it down with ctrl-c.
+
 this runs the default app in the dockerfile, and maps the website port in the running container (80) to port 5000 on the host machine.
-(If you get some rubbish about the port - it's either the port chosen on the host is in use or you need to restart docker ¯\_(ツ)_/¯
+
+If you get some rubbish about the port being unavailable - it's either the port chosen on the host is in use or you need to restart docker ¯\_(ツ)_/¯ 
 
 * We can build the other containers
 
@@ -94,5 +120,42 @@ docker run --rm -d -e ASPNETCORE_ENVIRONMENT=development --link api:api -p 5002:
 
 * run docker ps - see the running containers
 * try localhost:5002 - it still works
-* note the difference between the identity server link (hostname not localhost) and the link to the API service
 * hopefully you can see this this would get a bit horrible with lots of instances of containers...
+
+### Lets unpick those docker run commands.
+The runtime images were created with Port 80 exposed.
+
+The docker runtime creates an internal network for its containers.
+When a container is started the access to the host's network can be controlled by two command line switches.
+
+The first flag is `-p portOnHost:portOnContainer`. 
+For example in the first command `-p 5000:80`
+It means that the port 80 on the docker environment network ip for this container will be mapped to port 5000 on localhost.
+
+In the second command, no port is mapped with `-p`. It only exposes port 80 on the internal docker network.
+It also uses the `--name serverName` flag. In this case `--name api`. 
+That sets the name of the instance to `api` and other containers can ask to be told the docker network ipaddress of the server `api` on startup.
+
+The Third command want to be able to call the `api` server. It gets the address for `api` configured on startup with the `--link name:name` flag. In this case we dont alias the instance name and leave it as `api` so the flag is `--link api:api`
+
+These environments use the following configuration:
+
+```json
+{
+  "Endpoints": {
+    "IS": "http://mymachine.domain.com:5000",
+    "API": "http://api",
+    "APP": "http://localhost:5002"
+  },
+  ...
+}
+```
+
+So the API is connected to as `http://api`
+
+Also note that the identity server has the address `http://mymachine.domain.com:5000`. Not `http://localhost:5000` that is used in the original application.
+
+Thhis is because the default level of docker networking configures each running container as if wit we a different machine, i.e. localhost only connects to the container. So the MVC Client could not check the tokens with the Identity Server by connecting on localhost.
+
+Also note that the initial docker build did a release publish, so the `appsettings.development.json` will not be deployed. (note that the mvc client has the environment variable `ASPNETCORE_ENVIRONMENT` set to the value `development`.
+
