@@ -128,6 +128,7 @@ The runtime images were created with Port 80 exposed.
 The docker runtime creates an internal network for its containers.
 When a container is started the access to the host's network can be controlled by two command line switches.
 
+#### -p Port Mapping
 The first flag is `-p portOnHost:portOnContainer`. 
 For example in the first command `-p 5000:80`
 It means that the port 80 on the docker environment network ip for this container will be mapped to port 5000 on localhost.
@@ -159,3 +160,15 @@ Thhis is because the default level of docker networking configures each running 
 
 Also note that the initial docker build did a release publish, so the `appsettings.development.json` will not be deployed. (note that the mvc client has the environment variable `ASPNETCORE_ENVIRONMENT` set to the value `development`.
 
+### Network Integration
+There is another flag that can be used when a container is started. 
+
+Flag
+
+`--net none` this configures the running container so that is has no access to either the docker network or the host networknetwork. It can still write to files on a volume share though. Also see --net containerName below.
+
+`--net bridge` this configures the container so that it accesses the internal Docker network. This is the most common secure configuration and is the default if there is no `--net flag`. The localhost interface connects only to it's self. In this configuration, a port mapping is required to bridge the container to the host network e.g. `-p 5000:80`
+
+`--net containerName` this is a configuration referred to a a joined network. In this case the container started with this flag has full network access to the container called containerName. In this configuration even 127.0.0.1 is shared. That container could have been started with `--net none`. An example may be an app that uses MongoDB in it's default configuration. The default configuration for MongoDB is connect on  127.0.0.1 and no authentication. If the MongoDB instance was started with `--net none` and the name `mongo`, the app container could access the MongoDB container by starting with `--net mongo`. If someone else can start a docker container, there is no security, but otherwise, there is no way an outside actor or a rogue container (where the code in the container is attempting a connection) can connect to the database.
+
+`--net host` In this configuration, the container is connected directly to the host network. No port mappings are required. It is generally considered insecure.
