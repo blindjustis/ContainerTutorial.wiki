@@ -1,7 +1,16 @@
-# Building  a Docker Image
+## Building  a Docker Image
 
 * Open powershell in the directory the repo was cloned into
 * Make sure to switch to the git branch `docker`
+
+### Changes
+There are two changes in this branch.
+
+The first adds the file `dockerfile` with the docker build commands to the solution and to the projects that will create containers. It also adds a `.dockerignore` file, that stops copies from the local filesystem from copying un-neccessary files.
+
+The second changes the configuration files for the projects.
+**You will need to edit these to use them on your own machine**
+Open the `appsettings.json` file in each of the following projects are replace the text `YOURMACHINE` with your machine name and domain.
 
 ### build and publish the code
 The deployment primative for kubernetes is the container image. The most popular container system for creating these images is Docker.
@@ -101,7 +110,9 @@ This run is connected to the terminal so you can shut it down with ctrl-c.
 
 this runs the default app in the dockerfile, and maps the website port in the running container (80) to port 5000 on the host machine.
 
-If you get some rubbish about the port being unavailable - it's either the port chosen on the host is in use or you need to restart docker ¯\_(ツ)_/¯ 
+If you get some rubbish about the port being unavailable - it's either the port chosen on the host is in use or you need to restart docker 
+
+¯\\_(ツ)_/¯ This last case can usually be avoided by shutting down docker before shutting down your machine.
 
 * We can build the other containers
 
@@ -156,9 +167,8 @@ So the API is connected to as `http://api`
 
 Also note that the identity server has the address `http://mymachine.domain.com:5000`. Not `http://localhost:5000` that is used in the original application.
 
-Thhis is because the default level of docker networking configures each running container as if wit we a different machine, i.e. localhost only connects to the container. So the MVC Client could not check the tokens with the Identity Server by connecting on localhost.
+This is because the default level of docker networking configures each running container as if wit we a different machine, i.e. localhost only connects to the container. So the MVC Client could not check the tokens with the Identity Server by connecting on localhost. The configuration for the client is still localhost, but on the 5002 port. This value will only be used in the redirect from the Identity Server on login, and goes to the web browser which will reconnect to the MVC Client on the host's localhost on port 5002.
 
-Also note that the initial docker build did a release publish, so the `appsettings.development.json` will not be deployed. (note that the mvc client has the environment variable `ASPNETCORE_ENVIRONMENT` set to the value `development`.
 
 ### Network Integration
 There is another flag that can be used when a container is started. 
