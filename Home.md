@@ -4,7 +4,7 @@ This repository contains the material for a simple introduction to containers.
 
 The tutorial has 3 parts:
 
-1) Introduction to Docker
+1) [Introduction to Docker](https://github.com/blindjustis/ContainerTutorial/wiki/Introduction-to-Docker)
 2) Introduction to Kubernetes
 3) Introduction to Azure Kubernetes Services (AKS)
 
